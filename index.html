@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema Barbearia</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <div id="tela-login" class="login-overlay">
+        <div class="login-card">
+            <div class="logo-container" style="margin-bottom: 20px;">
+                <i class="fas fa-cut fa-3x" style="color: var(--blue-neon);"></i>
+            </div>
+            <h2>Área do Barbeiro</h2>
+            <p style="margin-bottom: 20px; color: #aaa;">Acesso ao Sistema</p>
+            <form id="form-login">
+                <div class="form-group">
+                    <label>Barbeiro (Usuário):</label>
+                    <input type="text" id="login-usuario" placeholder="Ex: admin" required>
+                </div>
+                <div class="form-group">
+                    <label>Senha:</label>
+                    <input type="password" id="login-senha" placeholder="******" required>
+                </div>
+                <button type="submit" class="btn-neon">Acessar Agenda</button>
+            </form>
+            <p id="msg-erro" style="color: #ff4444; margin-top: 10px; display: none;">Login inválido!</p>
+        </div>
+    </div>
+
+    <div id="sistema-principal" class="container" style="display: none;">
+        <header class="main-header">
+            <div class="logo-container">
+                <i class="fas fa-cut fa-2x" style="color: var(--blue-neon);"></i>
+            </div>
+            <div class="header-text">
+                <h1>BARBER SHOP SYSTEM</h1>
+                <p>Status: <span style="color: #00ff00;">Online 🟢</span> | <span id="usuario-logado" style="color: var(--blue-neon); font-weight: bold;"></span></p>
+                <button onclick="fazerLogout()" class="btn-logout">Sair</button>
+            </div>
+        </header>
+
+        <section class="card">
+            <h2><i class="fas fa-calendar-plus"></i> Novo Corte/Serviço</h2>
+            <form id="form-atendimento">
+                <div class="form-row">
+                    <div class="form-group" style="flex: 2;">
+                        <label>Nome do Cliente:</label>
+                        <input type="text" id="cliente" required placeholder="Ex: João da Silva">
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                         <label>Data:</label>
+                         <input type="date" id="data" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Serviço:</label>
+                    <input type="text" id="procedimento" list="sugestoes-servicos" required placeholder="Selecione...">
+                    <datalist id="sugestoes-servicos">
+                        <option value="Corte Degradê">
+                        <option value="Corte Social">
+                        <option value="Barba Completa">
+                        <option value="Barba Modelada">
+                        <option value="Cabelo + Barba (Combo)">
+                        <option value="Pezinho / Acabamento">
+                        <option value="Sobrancelha">
+                        <option value="Pigmentação">
+                        <option value="Platinado">
+                        <option value="Selagem">
+                    </datalist>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Horário (30 em 30 min):</label>
+                        <select id="horario" required>
+                            <option value="">Selecione...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Valor (R$):</label>
+                        <input type="number" id="valor" step="0.01" required placeholder="0,00">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-neon">Confirmar Agendamento</button>
+            </form>
+        </section>
+
+        <section class="card">
+            <h2><i class="far fa-clock"></i> Cadeira Disponível (<span id="data-titulo-mapa"></span>)</h2>
+            <div id="grid-horarios" class="grid-horarios"></div>
+        </section>
+
+        <section class="card import-area">
+            <h2><i class="fab fa-whatsapp"></i> Importar do Zap</h2>
+            <p style="font-size: 0.85rem; color: #888;">
+                Copie e cole: <em>NOME , SERVIÇO , DATA , HORA , VALOR</em>
+            </p>
+            <textarea id="campo-importar" rows="3" placeholder="Ex: Pedro , Barba , 25 , 15:30 , 40"></textarea>
+            <button onclick="importarDados()" class="btn-secondary">Processar Texto</button>
+        </section>
+
+        <section class="card">
+            <div class="header-lista">
+                <h2><i class="fas fa-list"></i> Agenda do Dia</h2>
+                <button onclick="limparTudo()" class="btn-danger-outline">Zerar Banco</button>
+            </div>
+
+            <div class="filtro-container">
+                <label>📅 Ver agenda de:</label>
+                <input type="date" id="filtro-data-lista">
+            </div>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Hora</th>
+                            <th>Cliente</th>
+                            <th>Serviço</th>
+                            <th>R$</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lista-clientes"></tbody>
+                </table>
+            </div>
+
+            <div class="resumo-financeiro">
+                <div class="box-total total-dia">
+                    <span><i class="fas fa-cash-register"></i> Caixa do Dia:</span>
+                    <strong id="total-dia">...</strong>
+                    <small id="previsao-dia">Carregando...</small>
+                </div>
+                <div class="box-total total-mes">
+                    <span><i class="fas fa-chart-line"></i> Faturamento Mês:</span>
+                    <strong id="total-mes">...</strong>
+                </div>
+            </div>
+        </section>
+
+        <section class="export-section">
+            <button onclick="exportarRelatorio()" class="btn-excel">
+                <i class="fas fa-file-excel"></i> Baixar Relatório (Excel)
+            </button>
+        </section>
+    </div>
+
+    <div id="modal-remarcar" class="modal-overlay">
+        <div class="modal-content">
+            <h3>📅 Trocar Horário</h3>
+            <p>Escolha o novo dia e hora:</p>
+            <input type="hidden" id="id-para-remarcar">
+            
+            <div class="form-group">
+                <label>Nova Data:</label>
+                <input type="date" id="nova-data-modal">
+            </div>
+            
+            <div class="form-group">
+                <label>Novo Horário:</label>
+                <select id="novo-horario-modal"></select>
+            </div>
+
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button onclick="confirmarRemarcacao()" class="btn-neon">Salvar</button>
+                <button onclick="fecharModal()" class="btn-danger-outline">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="script.js"></script>
+</body>
+</html>
